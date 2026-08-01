@@ -8,6 +8,11 @@ Usage:
                                                # prints a one-line suggestion or nothing
 
 No external dependencies. Reads ./anti-atrophy-log/log.jsonl.
+
+Output is in English by default (this is a code-repo convention, not a
+statement about who should read it) — the calling skill (see SKILL.md,
+"Language" section) is responsible for translating this into the user's
+actual language before presenting it to them.
 """
 
 import argparse
@@ -19,9 +24,9 @@ from datetime import datetime, timedelta, timezone
 LOG_FILE = os.path.join("anti-atrophy-log", "log.jsonl")
 
 MODE_LABELS = {
-    1: "Сам с подсказками",
-    2: "Черновик от AI",
-    3: "AI решил",
+    1: "Self + hints",
+    2: "Incremental AI",
+    3: "AI solved",
 }
 
 STREAK_THRESHOLD = 5  # consecutive mode-3 tasks before we suggest a check
@@ -49,14 +54,14 @@ def check_streak(entries):
         return None
     last_n = entries[-STREAK_THRESHOLD:]
     if all(e.get("mode") == 3 for e in last_n):
-        return (f"Последние {STREAK_THRESHOLD} задач подряд были в режиме "
-                f"'AI решил' — стоит попробовать одну самостоятельно.")
+        return (f"Last {STREAK_THRESHOLD} tasks in a row were mode 3 "
+                f"('AI solved') — consider trying one yourself.")
     return None
 
 
 def print_summary(entries):
     if not entries:
-        print("Пока нет данных. Лог появится после первой решённой задачи.")
+        print("No data yet. The log appears after your first logged task.")
         return
 
     total = len(entries)
@@ -76,32 +81,32 @@ def print_summary(entries):
             recent.append(e)
 
     print("=" * 44)
-    print("ANTI-ATROPHY — прогресс")
+    print("ANTI-ATROPHY — progress")
     print("=" * 44)
-    print(f"Всего задач залогировано: {total}")
+    print(f"Total tasks logged: {total}")
     print()
-    print("По режимам (всё время):")
+    print("By mode (all time):")
     for mode in (1, 2, 3):
         count = mode_counts.get(mode, 0)
         pct = (count / total * 100) if total else 0
         print(f"  {MODE_LABELS[mode]:<20} {count:>3}  ({pct:5.1f}%)")
     print()
-    print(f"За последние 7 дней: {len(recent)} задач")
+    print(f"Last 7 days: {len(recent)} task(s)")
     if recent:
         recent_modes = Counter(e.get("mode") for e in recent)
         for mode in (1, 2, 3):
             count = recent_modes.get(mode, 0)
             print(f"  {MODE_LABELS[mode]:<20} {count:>3}")
     print()
-    print("Результаты:")
-    for outcome, label in (("solved", "Решено"), ("partial", "Частично"),
-                            ("gave-up", "Сдался/попросил решение")):
-        print(f"  {label:<24} {outcome_counts.get(outcome, 0)}")
+    print("Outcomes:")
+    for outcome, label in (("solved", "Solved"), ("partial", "Partial"),
+                            ("gave-up", "Gave up / asked for the answer")):
+        print(f"  {label:<32} {outcome_counts.get(outcome, 0)}")
 
     if total_tokens_saved > 0:
         print()
-        print(f"~{total_tokens_saved} output-токенов AI не сгенерировал за вас "
-              f"(оценка, не измерение — см. SKILL.md)")
+        print(f"~{total_tokens_saved} output tokens the AI didn't generate for you "
+              f"(estimate, not a measurement — see SKILL.md)")
 
     streak_msg = check_streak(entries)
     if streak_msg:

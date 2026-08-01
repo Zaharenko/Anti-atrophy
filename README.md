@@ -1,102 +1,97 @@
 # anti-atrophy
 
-**Не дай AI разучить тебя программировать.**
+**Don't let AI quietly unlearn you how to code.**
 
-Skill для AI-кодинг-агентов (Claude Code, Cursor и других инструментов,
-поддерживающих открытый стандарт [Agent Skills](https://agentskills.io)),
-который перед каждой задачей спрашивает, сколько помощи вам действительно
-нужно — и держит AI в рамках этого выбора.
+A skill for AI coding agents (Claude Code, Cursor, and anything else
+supporting the open [Agent Skills](https://agentskills.io) standard) that
+asks how much help you actually want before touching a task, and keeps the
+AI honest about staying inside that choice.
 
-Исследование Anthropic на 52 инженерах показало: разработчики, которые
-использовали AI при изучении новой библиотеки, показали заметно худшие
-результаты на последующих тестах на понимание — при этом выигрыш в
-скорости оказался почти нулевым. Люди отдавали своё обучение почти даром.
-Этот skill — попытка сделать этот компромисс осознанным выбором, а не
-default-поведением по умолчанию.
+Anthropic's own research on 52 engineers found that developers who used AI
+while learning a new library scored meaningfully worse on follow-up
+comprehension tests than developers who coded unaided — while the
+productivity gain from using AI was close to zero. People were trading away
+their own learning for almost nothing. This skill exists to make that
+trade-off a conscious choice instead of the silent default.
 
 ---
 
-## Что такое "skill" вообще
+## What a "skill" actually is
 
-Если вы не сталкивались с этим термином раньше: **skill — это не программа,
-не плагин в привычном смысле, а текстовый файл-инструкция** (`SKILL.md`),
-который AI-агент читает и начинает следовать ему в своей работе — как
-должностная инструкция для нового сотрудника, только для модели.
+If this term is new to you: **a skill isn't a program or a plugin in the
+usual sense — it's a text file of instructions** (`SKILL.md`) that an AI
+coding agent reads and starts following, the way a job description shapes
+what a new hire does.
 
-- Внутри — обычный markdown с правилами поведения ("перед тем как писать
-  код, сделай то-то", "никогда не делай так-то")
-- В начале файла — небольшой блок метаданных (`name` и `description`) —
-  именно по `description` агент сам решает, когда применить этот skill,
-  без вашей команды каждый раз
-- Никакого отдельного процесса не запускается — skill просто меняет
-  поведение модели внутри вашей обычной сессии в Cursor/Claude Code
-- Часть skills (как этот) дополнительно содержат небольшие Python-скрипты
-  для вещей, которые ненадёжно доверять самой модели (например, точный
-  подсчёт и хранение статистики) — агент их запускает через обычный bash
+- Inside is plain markdown with behavioral rules ("before writing code, do
+  X", "never do Y")
+- A small metadata block up top (`name` and `description`) — the agent uses
+  `description` to decide *when* to apply the skill, without you invoking
+  it by hand each time
+- No separate process runs — a skill just changes how the model behaves
+  inside your normal Cursor/Claude Code session
+- Some skills (this one included) also ship small Python scripts for the
+  parts you shouldn't trust a language model to do reliably on its own —
+  like exact counting and persistent storage — which the agent runs via
+  plain bash
 
-То есть после установки вы продолжаете работать как обычно — просто
-пишете агенту задачи в чате — а skill незаметно меняет то, как агент себя
-ведёт.
+So after installing this, you keep working exactly as before — just typing
+tasks to the agent in chat — and the skill quietly changes how it responds.
 
-## Что именно делает этот skill
+## What this skill does
 
-Перед тем как решать любую содержательную задачу с кодом, агент
-останавливается и спрашивает, в каком режиме вы хотите работать:
+Before solving any substantial coding task, the agent stops and asks which
+mode you want to work in:
 
-| Режим | Что происходит |
+| Mode | What happens |
 |---|---|
-| 🧠 **1 — Сам с подсказками** | Агент не пишет код. Задаёт наводящие вопросы по одному, ждёт ваш ответ, поправляет только если вы ошиблись в подходе. |
-| 🔍 **2 — Пошагово с AI** | Агент пишет маленькими кусками (не всё сразу), объясняет что и почему после каждого куска, и останавливается — вы можете продолжить, задать вопрос, попросить переделать, или забрать кусок себе. |
-| ⚡ **3 — AI решает сам** | Агент пишет всё целиком, но обязан прогнать существующие тесты и написать новые для граничных случаев — задача не считается выполненной, пока тесты не пройдены. |
+| 🧠 **1 — Self-guided hints** | The agent writes no code. It asks guiding questions one at a time, waits for your answer, and only corrects you if your approach is actually wrong. |
+| 🔍 **2 — Incremental AI** | The agent writes in small pieces (never the whole thing at once), explains what and why after each piece, then stops — you can continue, ask a question, request a different approach, or take over. |
+| ⚡ **3 — AI solves fully** | The agent writes everything, but must run existing tests and write new ones for edge cases — the task isn't done until tests pass. |
 
-Плюс сквозные штуки, работающие во всех режимах:
+Plus a few things that apply across every mode:
 
-- **4 поведенческих правила** (адаптация community-принципов "Karpathy
-  guidelines"): агент проговаривает свои допущения до того как писать код,
-  не строит ничего сверх запрошенного, трогает только то, что попросили, и
-  не считает задачу готовой без реальной проверки.
-- **Security-проверки** для задач, касающихся ввода пользователя, auth, БД
-  или сети: детерминированный скан на утечку секретов (ключи, пароли,
-  токены в коде) + рассуждательный чек-лист по мотивам OWASP.
-- **Честная оценка токенов и модели** перед задачей: грубая прикидка
-  объёма (не измерение — точные цифры даёт `/cost` в Claude Code или
-  usage-панель в Cursor), плюс иногда совет использовать модель подешевле
-  или наоборот помощнее под конкретную задачу.
-- **Оценка "сэкономленных" токенов** для режимов 1 и 2: после решения агент
-  прикидывает, сколько токенов AI не пришлось генерировать, потому что код
-  писали вы (или в основном вы). Тоже прямо помечено как оценка, не факт.
-- **Мультиязычность** — агент отвечает на том языке, на котором вы пишете
-  в данный момент, а не на зафиксированном языке. Если переключитесь
-  посреди разговора — agent переключится тоже. Внутренние примеры текста в
-  `SKILL.md` написаны по-русски, но явно помечены как иллюстративные —
-  агент обязан переводить смысл на ваш язык, а не копировать эти строки
-  буквально. Вывод скриптов (`show_progress.py`, `security_scan.py`)
-  захардкожен на русском/английском — агент обязан переводить его при
-  показе, если вы пишете на другом языке.
-- **`/progress`** — в любой момент можно спросить статистику: сколько
-  задач в каком режиме, сколько решено/брошено, сколько токенов
-  "сэкономлено" по накопленной оценке.
+- **Four behavioral rules** (adapted from the community "Karpathy
+  guidelines"): the agent states its assumptions before writing code,
+  builds nothing beyond what was asked, only touches what it was asked to
+  touch, and never calls a task done without actually checking it.
+- **Security checks** for tasks touching user input, auth, databases, or
+  the network: a deterministic scan for leaked secrets (keys, passwords,
+  tokens in code) plus a reasoning checklist based on OWASP categories.
+- **Honest token/model guidance** before non-trivial tasks: a rough size
+  estimate (not a measurement — real numbers come from `/cost` in Claude
+  Code or the usage panel in Cursor), and sometimes a note that a
+  cheaper or stronger model would be a better fit for this specific task.
+- **Estimated tokens saved** for modes 1 and 2: after finishing, the agent
+  gives a rough estimate of how many tokens it *didn't* have to generate
+  because you (mostly) wrote the code — explicitly labeled as an estimate,
+  not a fact.
+- **`/progress`** — ask any time for stats: tasks per mode, solved vs.
+  abandoned, cumulative estimated tokens saved.
+- **Multilingual by design** — the agent responds in whatever language
+  you're currently writing in, and switches if you switch. See "Language"
+  in `SKILL.md` for how this is enforced.
 
-## Установка
+## Installation
 
 ### Claude Code
 
 ```bash
-git clone <ваш-репозиторий-url>
+git clone <your-repo-url>
 mkdir -p ~/.claude/skills
 cp -r anti-atrophy/skills/anti-atrophy ~/.claude/skills/anti-atrophy
 ```
 
-Это ставит skill глобально — он будет работать во всех ваших проектах.
-Если нужен только для одного проекта (и чтобы ехал вместе с ним в git):
+This installs it globally — it'll be active in every project. For a
+project-scoped install instead (travels with the repo in git):
 
 ```bash
 mkdir -p .claude/skills
 cp -r anti-atrophy/skills/anti-atrophy .claude/skills/anti-atrophy
 ```
 
-Откройте новую сессию Claude Code — skill подхватится сам, ничего
-дополнительно включать не нужно.
+Open a new Claude Code session — the skill is picked up automatically, no
+extra toggle needed.
 
 ### Cursor
 
@@ -104,108 +99,109 @@ cp -r anti-atrophy/skills/anti-atrophy .claude/skills/anti-atrophy
 npx skills add ./anti-atrophy/skills/anti-atrophy
 ```
 
-CLI сам определит Cursor и предложит установить. Вручную — скопируйте
-`skills/anti-atrophy` в `.cursor/skills/` вашего проекта (создайте папку,
-если её нет).
+The CLI detects Cursor and offers to install. Manually: copy
+`skills/anti-atrophy` into your project's `.cursor/skills/` (create the
+folder if it doesn't exist).
 
-### claude.ai (без терминала)
+### claude.ai (no terminal)
 
-1. Settings → Capabilities → включить **Code Execution**
-2. Settings → Customize → Skills → **Upload** → загрузить `SKILL.md`
-3. Включить тумблер
+1. Settings → Capabilities → enable **Code Execution**
+2. Settings → Customize → Skills → **Upload** → upload `SKILL.md`
+3. Toggle it on
 
-Скрипты (трекинг прогресса, скан секретов) работают только там, где агент
-может выполнять код — то есть везде, кроме claude.ai без Code Execution.
-Без этого сам диалоговый режим (подсказки/чекпоинты) всё равно работает,
-просто без сохранения статистики.
+The scripts (progress tracking, secret scanning) only run where the agent
+can execute code — everywhere except claude.ai without Code Execution
+enabled. Without that, the conversational part (hints/checkpoints) still
+works, just without persisted stats.
 
-## Как запускать — на практике
+## Using it, in practice
 
-Ничего специально "запускать" не нужно — просто пишите агенту как обычно:
-
-```
-Напиши функцию, которая проверяет строку на палиндром
-```
-
-Агент сам предложит выбор режима, потому что skill триггерится по описанию
-задачи. Если хотите зафиксировать режим на всю сессию, чтобы не выбирать
-каждый раз:
+Nothing to "run" separately — just talk to the agent as usual:
 
 ```
-Давай в этой сессии всегда режим 2
+Write a function that checks if a string is a palindrome
 ```
 
-Посмотреть статистику:
+The agent offers the mode choice on its own, because the skill triggers
+off the task description. To fix a mode for the whole session instead of
+choosing every time:
+
+```
+Use mode 2 for this whole session
+```
+
+Check your stats:
 
 ```
 /progress
 ```
 
-## Проверка, что всё работает
+## Verifying it works
 
-Скрипты можно проверить напрямую, без агента — это самый быстрый способ
-убедиться, что база работает, прежде чем доверять её агенту:
+The scripts can be checked directly, without the agent — the fastest way
+to confirm the foundation works before trusting it to the model:
 
 ```bash
 cd skills/anti-atrophy
 
-# Логируем тестовую задачу
-python3 scripts/log_progress.py --mode 1 --task "тест" --outcome solved --est-tokens-saved 300
+# Log a test task
+python3 scripts/log_progress.py --mode 1 --task "test" --outcome solved --est-tokens-saved 300
 
-# Смотрим сводку
+# View the summary
 python3 scripts/show_progress.py
 
-# Проверяем скан секретов на примере
+# Check the secret scanner on an example
 echo 'API_KEY = "sk-proj-abcdefghijklmnop1234567890"' > /tmp/test_secret.py
 python3 scripts/security_scan.py /tmp/test_secret.py
 ```
 
-Дальше — в реальном диалоге с агентом: попросите его написать что-то
-небольшое и проверьте, что он **сначала предлагает выбор режима**, а не
-сразу выдаёт готовый код. Если сразу выдал код — см. раздел ниже.
+Then, in an actual conversation with the agent: ask it to build something
+small and confirm it **offers the mode choice first**, rather than jumping
+straight to code. If it jumps straight to code, see the troubleshooting
+section below.
 
-## Если skill не срабатывает
+## If the skill doesn't trigger
 
-- Проверьте путь: `SKILL.md` должен лежать ровно в
-  `<skills-dir>/anti-atrophy/SKILL.md` — имя папки обязано совпадать с
-  `name` в frontmatter файла
-- В Claude Code выполните `/skills` — skill должен быть в списке
-- На совсем тривиальных запросах (переименовать переменную) skill может
-  сознательно не сработать — это заложенное поведение, не баг
+- Check the path: `SKILL.md` must live at exactly
+  `<skills-dir>/anti-atrophy/SKILL.md` — the folder name must match `name`
+  in the frontmatter
+- In Claude Code, run `/skills` — the skill should be listed
+- On genuinely trivial requests (renaming a variable) the skill may
+  deliberately not trigger — that's intended, not a bug
 
-## Структура репозитория
+## Repository structure
 
 ```
 anti-atrophy/
-├── README.md                       — этот файл
+├── README.md                       — this file
 └── skills/
     └── anti-atrophy/
-        ├── SKILL.md                 — вся логика: режимы, 4 правила,
-        │                              security, токены — модель читает
-        │                              это при каждом триггере
+        ├── SKILL.md                 — all the logic: modes, the four
+        │                              rules, security, tokens — the model
+        │                              reads this on every trigger
         ├── scripts/
-        │   ├── log_progress.py      — запись задачи в лог (JSONL)
-        │   ├── show_progress.py     — чтение лога, вывод сводки, /progress
-        │   └── security_scan.py     — regex-скан секретов в коде
+        │   ├── log_progress.py      — writes one task to the log (JSONL)
+        │   ├── show_progress.py     — reads the log, prints a summary, /progress
+        │   └── security_scan.py     — regex-based secret scan
         └── references/
-            ├── security-checklist.md — чек-лист по мотивам OWASP
-            └── model-guidance.md     — таблица сложность → модель,
-                                         оговорка о приблизительности токенов
+            ├── security-checklist.md — OWASP-informed checklist
+            └── model-guidance.md     — task-complexity → model table,
+                                         honest caveat about token estimates
 ```
 
-Лог создаётся автоматически в `<проект>/anti-atrophy-log/log.jsonl` при
-первой залогированной задаче. Добавьте `anti-atrophy-log/` в `.gitignore`,
-если не хотите коммитить свою личную статистику в репозиторий проекта.
+The log is created automatically at `<project>/anti-atrophy-log/log.jsonl`
+on the first logged task. Add `anti-atrophy-log/` to `.gitignore` if you
+don't want your personal stats committed to a project repo (this repo's
+own `.gitignore` already excludes it).
 
-## Философия проекта
+## Philosophy
 
-Ничего в этом skill не запрещает пользоваться AI на полную — режим 3
-никуда не делся и по-прежнему самый быстрый путь. Идея не в том, чтобы
-заставить страдать, а в том, чтобы **выбор между "быстро" и "я сам понял
-как это работает" каждый раз делался сознательно**, а не становился
-default-поведением, о котором даже не задумываешься — пока однажды не
-окажется, что вы не можете написать бинарный поиск на собеседовании.
+Nothing here blocks you from using AI at full speed — mode 3 is still
+there and still the fastest path. The point isn't to make anything
+painful; it's to make the choice between "fast" and "I actually understood
+how this works" a conscious one each time, instead of a default you never
+think about — until the day you can't write binary search in an interview.
 
-## Лицензия
+## License
 
-MIT — используйте, форкайте, адаптируйте под себя.
+MIT — use it, fork it, adapt it.
