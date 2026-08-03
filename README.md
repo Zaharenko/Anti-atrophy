@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.png" alt="anti-atrophy — don't let AI quietly unlearn you how to code" width="100%">
+</p>
+
 # anti-atrophy
 
 **Don't let AI quietly unlearn you how to code.**
@@ -113,6 +117,10 @@ Agent: How do you want to solve this?
        2) 🔍 Incremental — I write in small pieces, explain each, you steer
        3) ⚡ AI solves it — I write it all, with mandatory tests
 ```
+
+<p align="center">
+  <img src="assets/demo-dialog.png" alt="Example dialog showing the mode choice menu" width="480">
+</p>
 
 ## Modes
 

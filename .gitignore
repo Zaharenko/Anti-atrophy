@@ -2,3 +2,4 @@ skills/anti-atrophy/anti-atrophy-log/
 anti-atrophy-log/
 __pycache__/
 *.pyc
+.DS_Store
