@@ -6,11 +6,11 @@ A skill for AI coding agents that asks how much help you actually want
 *before* touching your task — then holds the agent to that choice, with
 built-in security checks and honest, hedged cost estimates along the way.
 
-[![License](https://img.shields.io/github/license/YOUR-USERNAME/anti-atrophy)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/YOUR-USERNAME/anti-atrophy?style=social)](https://github.com/YOUR-USERNAME/anti-atrophy/stargazers)
+[![License](https://img.shields.io/github/license/Zaharenko/anti-atrophy)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/Zaharenko/anti-atrophy?style=social)](https://github.com/Zaharenko/anti-atrophy/stargazers)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-compatible-6E56CF)](https://agentskills.io)
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-supported-D97757)](https://github.com/YOUR-USERNAME/anti-atrophy)
-[![Cursor](https://img.shields.io/badge/Cursor-supported-000000)](https://github.com/YOUR-USERNAME/anti-atrophy)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-supported-D97757)](https://github.com/Zaharenko/anti-atrophy)
+[![Cursor](https://img.shields.io/badge/Cursor-supported-000000)](https://github.com/Zaharenko/anti-atrophy)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
 [Install](#install) · [What you get](#what-you-actually-get) · [How it works](#how-it-works) · [Modes](#modes) · [Security](#security) · [Structure](#repository-structure) · [Contributing](#contributing)
@@ -60,7 +60,7 @@ without reading it, this is built for that exact moment.
 
 **Claude Code**
 ```bash
-git clone https://github.com/YOUR-USERNAME/anti-atrophy.git
+git clone https://github.com/Zaharenko/anti-atrophy.git
 mkdir -p ~/.claude/skills
 cp -r anti-atrophy/skills/anti-atrophy ~/.claude/skills/anti-atrophy
 ```
@@ -72,14 +72,14 @@ GitHub repo, not from the npm registry — you don't need to publish
 anything to npmjs.com:
 ```bash
 # Install to whichever supported agent it detects
-npx skills add YOUR-USERNAME/anti-atrophy
+npx skills add Zaharenko/anti-atrophy
 
 # Install globally (available in every project, not just this one)
-npx skills add YOUR-USERNAME/anti-atrophy -g
+npx skills add Zaharenko/anti-atrophy -g
 
 # Install to a specific agent explicitly
-npx skills add YOUR-USERNAME/anti-atrophy -a claude-code
-npx skills add YOUR-USERNAME/anti-atrophy -a cursor
+npx skills add Zaharenko/anti-atrophy -a claude-code
+npx skills add Zaharenko/anti-atrophy -a cursor
 
 # Confirm it's installed
 npx skills list

@@ -1,8 +1,4 @@
-# личная статистика — не коммитим по умолчанию
 skills/anti-atrophy/anti-atrophy-log/
 anti-atrophy-log/
-
-# служебное
 __pycache__/
 *.pyc
-.DS_Store
