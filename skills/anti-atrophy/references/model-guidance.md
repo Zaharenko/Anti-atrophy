@@ -58,8 +58,8 @@ exact numbers.
 
 **How to present this to the user**: if you think a cheaper model would
 likely do just as well for the specific task at hand, say so plainly —
-"эта задача выглядит достаточно простой, скорее всего модель подешевле
-справится так же — но точно сказать можно только попробовав" — rather than
+"this task looks simple enough, a cheaper model would probably do just as
+well — but the only way to know for sure is to try" — rather than
 silently defaulting to whatever model is currently active. If the task
 looks like it genuinely warrants a stronger model and the user is on a
 cheaper one, say that too, with the same honesty about it being a

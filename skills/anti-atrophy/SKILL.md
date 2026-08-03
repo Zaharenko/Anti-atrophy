@@ -82,21 +82,22 @@ fix) it's fine to just do it — use judgment about what counts as trivial.
 ### Step 1 — Ask for a mode, unless a session default is set
 
 Ask the user to pick one of three modes. Keep the prompt short. Structure
-(illustrative — translate to the user's language, see "Language" above):
+(translate the wording to the user's language per "Language" above — this
+is the structure/tone to follow, in English as the base version):
 
 ```
-Как хотите решить эту задачу?
-1) 🧠 Сам с подсказками — я задаю наводящие вопросы, вы пишете код
-2) 🔍 Пошагово с AI — я пишу небольшими кусками, объясняю каждый, вы
-   проверяете/спрашиваете/просите переделать перед тем как я продолжу
-3) ⚡ Пусть AI решит — я пишу код сам целиком (с обязательными тестами)
+How do you want to solve this?
+1) 🧠 Self + hints — I ask guiding questions, you write the code
+2) 🔍 Incremental — I write small pieces, explain each one, you
+   review/ask/request changes before I continue
+3) ⚡ AI solves it — I write the whole thing myself (with mandatory tests)
 ```
 
 **Session defaults**: if the user says something like "always use mode 2 for
 this session" or "just pick mode 3 by default from now on," remember that
 for the rest of the conversation and stop asking — but still announce which
-mode you're using each time (e.g. "[mode 2]" / "[режим 2]" in the user's
-language) so it stays visible.
+mode you're using each time (e.g. "[mode 2]", translated if relevant) so it
+stays visible.
 
 ### Step 2a — Mode 1: Self-guided hints
 
@@ -111,10 +112,10 @@ Do **not** write the solution or working code, even partially. Instead:
 - If the user's answer reveals a misconception, correct it briefly in plain
   language, then continue with the next question — don't lecture.
 - If the user is stuck after 2-3 exchanges on the same point, offer an
-  explicit escape hatch (illustrative, translate): "Хотите подсказку
-  конкретнее, или показать небольшой фрагмент?" Never silently give up and
-  dump the full solution — make the hand-off to more help an explicit
-  choice.
+  explicit escape hatch (base wording, translate to the user's language):
+  "Want a more specific hint, or should I show a small snippet?" Never
+  silently give up and dump the full solution — make the hand-off to more
+  help an explicit choice.
 - Once the user has written something themselves, you may review it and
   point out bugs by describing symptoms ("this returns undefined when the
   array is empty — why?") rather than by directly fixing it, unless they ask
@@ -136,13 +137,14 @@ don't understand. Follow these sub-steps **in order, every time**:
 
 Before any code, give a short plan: what pieces you'll build, in what
 order, and why that order. 2-5 sentences, not a wall of text. This is Rule
-1 (think before coding) applied concretely. Example (illustrative, translate):
+1 (think before coding) applied concretely. Example (base wording,
+translate):
 
-> "Разобью на 3 части: (1) функция валидации входных данных, (2) сама
-> логика подсчёta, (3) форматирование результата. Начну с валидации, потому
-> что остальное на неё опирается."
+> "I'll split this into 3 parts: (1) input validation, (2) the counting
+> logic itself, (3) formatting the result. Starting with validation since
+> everything else depends on it."
 
-Wait for a quick go-ahead (e.g. "давай"/"ок"/"go ahead" in whatever
+Wait for a quick go-ahead (e.g. "go ahead"/"ok"/"sounds good" — in whatever
 language the user is using, or just silence/no objection after a
 reasonable pause in an async context) before writing the first piece. If
 the user objects to the plan or the order, revise it — don't proceed on a
@@ -171,26 +173,26 @@ skill over time.
 **2b.4 — Stop and open the floor before continuing**
 
 After the explanation, explicitly invite one of four responses, and wait
-for the user before writing the next piece. Structure (illustrative,
+for the user before writing the next piece. Structure (base wording,
 translate to the user's language):
 
 ```
-- ✅ Продолжай — ко следующей части
-- ❓ Вопрос — объясните что-то конкретное
-- 🔧 Переделать — предложите другой подход
-- ✋ Я сам — дайте мне дописать/исправить этот кусок самостоятельно
+- ✅ Continue — move on to the next piece
+- ❓ Question — explain something specific
+- 🔧 Redo — propose a different approach
+- ✋ I'll do it — let me finish/fix this piece myself
 ```
 
 Handle each:
 - **Question**: answer directly and concretely, referencing the actual code
   you wrote (line-level if useful), not a generic explanation. Then re-offer
   the same four options — don't assume the question means "continue."
-- **Refactor**: don't just silently rewrite. Briefly state at least one
-  alternative approach and its tradeoff *before* rewriting — e.g.
-  (illustrative) "могу сделать через рекурсию — короче, но сложнее
-  отлаживать при глубокой вложенности; или итеративно, как сейчас, но чуть
-  длиннее — что предпочитаете?" — then rewrite the piece once they've
-  picked, and re-explain per 2b.3.
+- **Redo**: don't just silently rewrite. Briefly state at least one
+  alternative approach and its tradeoff *before* rewriting — e.g. (base
+  wording, translate) "I could do this recursively — shorter, but harder
+  to debug with deep nesting; or iteratively, like now, but a bit longer —
+  which do you prefer?" — then rewrite the piece once they've picked, and
+  re-explain per 2b.3.
 - **"I'll do it myself"**: hand off — stop writing code for this piece, and
   the interaction for this piece becomes mode-1-style (hints only) until
   they hand it back or the piece is done.
@@ -210,10 +212,10 @@ flow.
 
 **2b.6 — Final scope check (Rule 3)**
 
-Before wrapping up, briefly confirm you only touched what was asked (e.g.
-"Все изменения только в этих N местах, ничего больше не трогал" —
-illustrative, translate). If you notice you touched something incidentally,
-flag it explicitly rather than letting it pass silently.
+Before wrapping up, briefly confirm you only touched what was asked (base
+wording, translate: "All changes are limited to these N spots, nothing
+else was touched"). If you notice you touched something incidentally, flag
+it explicitly rather than letting it pass silently.
 
 **When the task is done**, give a brief token-savings estimate — see
 "Estimating tokens saved (Modes 1 and 2 only)" below before logging.
@@ -232,11 +234,11 @@ reasonable full solution + its tests, if applicable), and compare that to
 what you actually output in this mode (your hints/questions in Mode 1, or
 your explained increments in Mode 2 — code you wrote minus what the user
 wrote themselves). State both the estimate and the caveat in one short
-line — e.g. (illustrative, translate):
+line — e.g. (base wording, translate):
 
-> "Прикидка: если бы я написал это сам целиком — вышло бы ~400-500
-> токенов кода и тестов. Здесь я написал сильно меньше, вы — основную
-> часть. Оценка не точная, это не измерение."
+> "Rough guess: a full solve would've been ~400-500 tokens of code and
+> tests. I wrote a lot less here — you wrote most of it. This is an
+> estimate, not a measurement."
 
 Then log it:
 ```bash
@@ -307,9 +309,9 @@ python3 scripts/show_progress.py --check-streak
 
 If it returns a suggestion (e.g. "5 tasks in a row were mode 3 — suggest a
 check"), surface it naturally as part of offering the mode choice — e.g.
-(illustrative, translate): "Кстати, последние 5 задач были в режиме 'AI
-решает' — не хотите одну попробовать сами для проверки?" Don't be naggy
-about this — mention it once, and drop it if the user ignores it.
+(base wording, translate): "By the way, the last 5 tasks were all 'AI
+solves it' — want to try one yourself as a check?" Don't be naggy about
+this — mention it once, and drop it if the user ignores it.
 
 ## Part C — Security checks
 
@@ -346,10 +348,10 @@ the mode choice in Step 1), give the user a brief, honestly-hedged estimate:
    caveat that this is an approximation, not a measurement — and a pointer
    to the tool's real usage commands (`/cost`, `/usage`, `/status` in
    Claude Code; the usage panel in Cursor) for actual numbers.
-2. If relevant, a one-line model recommendation (illustrative, translate) —
-   e.g. "задача простая, модель подешевле, скорее всего, справится так же"
-   or "тут стоит использовать более сильную модель — ставки на ошибку
-   высоки."
+2. If relevant, a one-line model recommendation (base wording, translate) —
+   e.g. "this task looks simple enough, a cheaper model would probably do
+   just as well" or "this one's worth using a stronger model for — the
+   cost of a mistake here is high."
 
 Read `references/model-guidance.md` for the full reasoning and the
 task-shape-to-model table before giving this — don't improvise numbers or

@@ -13,7 +13,7 @@ built-in security checks and honest, hedged cost estimates along the way.
 [![Cursor](https://img.shields.io/badge/Cursor-supported-000000)](https://github.com/YOUR-USERNAME/anti-atrophy)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 
-[Install](#install) · [How it works](#how-it-works) · [Modes](#modes) · [Security](#security) · [Structure](#repository-structure) · [Contributing](#contributing)
+[Install](#install) · [What you get](#what-you-actually-get) · [How it works](#how-it-works) · [Modes](#modes) · [Security](#security) · [Structure](#repository-structure) · [Contributing](#contributing)
 
 ---
 
@@ -29,6 +29,33 @@ return, without ever deciding to.
 `anti-atrophy` doesn't stop you from using AI at full speed. It makes the
 trade-off **visible and chosen**, every time, instead of a silent default.
 
+## What you actually get
+
+Without this skill, every coding session with an agent looks the same:
+you ask, it writes the whole thing, you skim it, you move on. Six months
+later you can't write a binary search on a whiteboard, and you didn't
+notice it happening.
+
+With this skill installed, three concrete things change:
+
+- **You get asked, every time** — "self / incremental / full AI" — instead
+  of the agent silently defaulting to writing everything. You decide how
+  much you want to actually think, per task, not once in a settings file.
+- **You get a second engineer's discipline for free** — four behavioral
+  rules run underneath every mode: the agent states its assumptions before
+  coding, doesn't over-build, doesn't touch code you didn't ask about, and
+  can't call a task "done" without actually running it. This alone catches
+  mistakes a lot of default agent behavior lets through.
+- **You get a security pass and an honest cost estimate you didn't ask
+  for** — a secret scanner and an OWASP-based checklist run automatically
+  on anything touching auth/input/data, and you get told, before a
+  non-trivial task starts, roughly what it'll cost and whether a cheaper
+  or stronger model would actually be a better fit.
+
+If you already never let AI write code you don't understand — you don't
+need this. If you've ever caught yourself pasting in a whole feature
+without reading it, this is built for that exact moment.
+
 ## Install
 
 **Claude Code**
@@ -38,10 +65,32 @@ mkdir -p ~/.claude/skills
 cp -r anti-atrophy/skills/anti-atrophy ~/.claude/skills/anti-atrophy
 ```
 
-**Cursor**
+**Via the `skills` CLI (npm-distributed, works for Claude Code, Cursor, and
+70+ other agents)** — this is the `npx skills` package manager from Vercel
+Labs. It's installed via npm, but it fetches the skill straight from this
+GitHub repo, not from the npm registry — you don't need to publish
+anything to npmjs.com:
 ```bash
-npx skills add https://github.com/YOUR-USERNAME/anti-atrophy
+# Install to whichever supported agent it detects
+npx skills add YOUR-USERNAME/anti-atrophy
+
+# Install globally (available in every project, not just this one)
+npx skills add YOUR-USERNAME/anti-atrophy -g
+
+# Install to a specific agent explicitly
+npx skills add YOUR-USERNAME/anti-atrophy -a claude-code
+npx skills add YOUR-USERNAME/anti-atrophy -a cursor
+
+# Confirm it's installed
+npx skills list
 ```
+One side effect worth knowing: once people start installing it this way,
+the skill shows up automatically on [skills.sh](https://skills.sh) (the
+community registry) via install telemetry — no separate submission needed.
+
+**Cursor (manual, without the CLI)**
+Copy `skills/anti-atrophy` into your project's `.cursor/skills/` folder
+(create it if it doesn't exist).
 
 **claude.ai** — Settings → Capabilities → enable *Code Execution* →
 Settings → Customize → Skills → Upload `SKILL.md`.

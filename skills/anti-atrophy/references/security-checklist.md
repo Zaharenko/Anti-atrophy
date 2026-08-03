@@ -58,9 +58,9 @@ what happened during an incident, without logging the secret itself?
   task's scope: fix it and say what you fixed and why.
 - If it's a pre-existing issue you noticed but is outside the current
   task's scope: **don't silently fix it** (this would violate the surgical
-  changes rule) — mention it to the user as a separate flag: "заметил
-  отдельную проблему X, не стал трогать, скажите если хотите, чтобy
-  исправил отдельно."
+  changes rule) — mention it to the user as a separate flag: "noticed a
+  separate issue X, didn't touch it — let me know if you want it fixed
+  separately."
 - If you're not sure whether something is actually exploitable in context:
   say so explicitly rather than either over-claiming a vulnerability or
   silently ignoring it.
